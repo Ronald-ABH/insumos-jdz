@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import DirectorioTiendas from '../components/DirectorioTiendas'
 import { guardarCorreoRespaldo, obtenerCorreoRespaldo } from '../lib/configuracion'
 import './Configuracion.css'
 
@@ -32,34 +33,37 @@ export default function Configuracion() {
   }
 
   return (
-    <div className="config-card">
-      <h2>Configuración</h2>
-      <p className="config-texto">
-        Todos los días a las 6:00 a.m. (hora Colombia) se envía automáticamente un PDF con todo lo
-        que hay en Insumos y Hallazgos a este correo, como respaldo por si algo falla.
-      </p>
+    <div className="config-pagina">
+      <div className="config-card">
+        <h2>Configuración</h2>
+        <p className="config-texto">
+          Todos los días a las 6:00 a.m. (hora Colombia) se envía automáticamente un PDF con todo lo
+          que hay en Insumos y Hallazgos a este correo, como respaldo por si algo falla.
+        </p>
 
-      {cargando ? (
-        <p className="config-texto">Cargando...</p>
-      ) : (
-        <form onSubmit={handleSubmit} className="config-form">
-          <label htmlFor="correo-respaldo">Correo de respaldo</label>
-          <input
-            id="correo-respaldo"
-            type="email"
-            placeholder="ejemplo@correo.com"
-            value={correo}
-            onChange={(e) => setCorreo(e.target.value)}
-          />
+        {cargando ? (
+          <p className="config-texto">Cargando...</p>
+        ) : (
+          <form onSubmit={handleSubmit} className="config-form">
+            <label htmlFor="correo-respaldo">Correo de respaldo</label>
+            <input
+              id="correo-respaldo"
+              type="email"
+              placeholder="ejemplo@correo.com"
+              value={correo}
+              onChange={(e) => setCorreo(e.target.value)}
+            />
 
-          {mensaje && <p className="config-mensaje">{mensaje}</p>}
-          {error && <p className="config-error">{error}</p>}
+            {mensaje && <p className="config-mensaje">{mensaje}</p>}
+            {error && <p className="config-error">{error}</p>}
 
-          <button type="submit" className="btn-primary" disabled={guardando}>
-            {guardando ? 'Guardando...' : 'Guardar'}
-          </button>
-        </form>
-      )}
+            <button type="submit" className="btn-primary" disabled={guardando}>
+              {guardando ? 'Guardando...' : 'Guardar'}
+            </button>
+          </form>
+        )}
+      </div>
+      <DirectorioTiendas />
     </div>
   )
 }

@@ -1,7 +1,7 @@
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import type { Registro } from '../types/registro'
-import { formatearFecha } from './constants'
+import { formatearFecha, nombreArchivo } from './constants'
 
 interface ExportarPDFOpciones {
   titulo: string
@@ -80,11 +80,5 @@ export function exportarPDF({
     },
   })
 
-  const slug = titulo
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/\s+/g, '_')
-  const nombreArchivo = `${slug}-${new Date().toISOString().slice(0, 10)}.pdf`
-  doc.save(nombreArchivo)
+  doc.save(nombreArchivo(titulo, 'pdf'))
 }

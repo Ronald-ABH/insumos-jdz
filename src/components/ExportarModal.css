@@ -1,4 +1,4 @@
-.exportar-pdf-card {
+.exportar-card {
   max-width: 480px;
 }
 
@@ -103,4 +103,35 @@
   font-size: 0.85rem;
   color: var(--d1-rojo-oscuro);
   font-weight: 600;
+}
+
+.exportar-formato {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.exportar-formato-opcion {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #374151;
+  cursor: pointer;
+}
+
+.exportar-formato-opcion.activa {
+  border-color: var(--d1-rojo);
+  background: var(--d1-rojo-claro);
+  color: var(--d1-rojo-oscuro);
+}
+
+.exportar-error {
+  margin: 0.6rem 0 0;
+  font-size: 0.82rem;
+  color: var(--d1-rojo-oscuro);
 }

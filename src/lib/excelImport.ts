@@ -320,6 +320,51 @@ export async function parsearHoja(
   }))
 }
 
+// Lee una hoja completa como una tabla de texto: filas[n] es un arreglo donde cada
+// posición es la columna (0 = A, 1 = B, ...). Las celdas vacías quedan como ''.
+// No procesa imágenes ni fechas: sirve para leer catálogos como el directorio de tiendas.
+export async function leerHojaComoTabla(
+  arrayBuffer: ArrayBuffer,
+  hojaPath: string
+): Promise<string[][]> {
+  const zip = await JSZip.loadAsync(arrayBuffer)
+  const sharedStrings = await leerSharedStrings(zip)
+
+  const sheetFile = zip.file(hojaPath)
+  if (!sheetFile) throw new Error('No se encontró la hoja seleccionada dentro del archivo.')
+
+  const sheetXml = await sheetFile.async('string')
+  const doc = new DOMParser().parseFromString(sheetXml, 'application/xml')
+
+  const filas: string[][] = []
+  for (const rowEl of findDescendants(doc, 'row')) {
+    const rowNum = parseInt(rowEl.getAttribute('r') ?? '0', 10)
+    if (rowNum < 1) continue
+    const fila: string[] = []
+    for (const c of childElements(rowEl)) {
+      if (localName(c.tagName) !== 'c') continue
+      const { col } = cellRefToRowCol(c.getAttribute('r') ?? '')
+      if (col < 1) continue
+
+      const tipo = c.getAttribute('t')
+      let valor = ''
+      if (tipo === 'inlineStr') {
+        valor = findDescendants(c, 't')[0]?.textContent ?? ''
+      } else {
+        const vEl = childElements(c).find((ch) => localName(ch.tagName) === 'v')
+        const raw = vEl?.textContent ?? ''
+        valor = tipo === 's' ? (sharedStrings[parseInt(raw, 10)] ?? '') : raw
+      }
+      fila[col - 1] = valor
+    }
+    // Rellenar huecos para que todas las posiciones existan
+    for (let i = 0; i < fila.length; i++) if (fila[i] === undefined) fila[i] = ''
+    filas[rowNum - 1] = fila
+  }
+  for (let i = 0; i < filas.length; i++) if (filas[i] === undefined) filas[i] = []
+  return filas
+}
+
 function extensionDeArchivo(path: string): string {
   const m = path.match(/\.([a-zA-Z0-9]+)$/)
   return m ? m[1].toLowerCase() : 'png'
