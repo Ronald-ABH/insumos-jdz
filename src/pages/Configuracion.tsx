@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import CambiarContrasena from '../components/CambiarContrasena'
 import DirectorioTiendas from '../components/DirectorioTiendas'
 import { guardarCorreoRespaldo, obtenerCorreoRespaldo } from '../lib/configuracion'
 import './Configuracion.css'
@@ -64,6 +65,7 @@ export default function Configuracion() {
         )}
       </div>
       <DirectorioTiendas />
+      <CambiarContrasena />
     </div>
   )
 }

@@ -6,14 +6,19 @@ import './Login.css'
 export default function Login() {
   const { login } = useAuth()
   const [password, setPassword] = useState('')
-  const [error, setError] = useState(false)
+  const [error, setError] = useState<'incorrecta' | 'error' | null>(null)
+  const [verificando, setVerificando] = useState(false)
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
-    const ok = login(password)
-    if (!ok) {
-      setError(true)
+    setVerificando(true)
+    const resultado = await login(password)
+    setVerificando(false)
+    if (resultado === 'incorrecta') {
+      setError('incorrecta')
       setPassword('')
+    } else if (resultado === 'error') {
+      setError('error')
     }
   }
 
@@ -31,15 +36,20 @@ export default function Login() {
           value={password}
           onChange={(e) => {
             setPassword(e.target.value)
-            setError(false)
+            setError(null)
           }}
           autoFocus
           placeholder="Ingresa la contraseña"
         />
 
-        {error && <p className="login-error">Contraseña incorrecta</p>}
+        {error === 'incorrecta' && <p className="login-error">Contraseña incorrecta</p>}
+        {error === 'error' && (
+          <p className="login-error">No se pudo verificar la contraseña. Revisa tu conexión e inténtalo de nuevo.</p>
+        )}
 
-        <button type="submit">Entrar</button>
+        <button type="submit" disabled={verificando}>
+          {verificando ? 'Verificando...' : 'Entrar'}
+        </button>
       </form>
     </div>
   )
