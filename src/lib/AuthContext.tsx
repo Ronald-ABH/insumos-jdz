@@ -1,11 +1,11 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { verificarContrasena, type ResultadoVerificacion } from './acceso'
 
 const STORAGE_KEY = 'insumos_jdz_auth'
-const APP_PASSWORD = import.meta.env.VITE_APP_PASSWORD as string
 
 interface AuthContextValue {
   isAuthenticated: boolean
-  login: (password: string) => boolean
+  login: (password: string) => Promise<ResultadoVerificacion>
   logout: () => void
 }
 
@@ -21,13 +21,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const login = (password: string): boolean => {
-    if (password === APP_PASSWORD) {
+  const login = async (password: string): Promise<ResultadoVerificacion> => {
+    const resultado = await verificarContrasena(password)
+    if (resultado === 'ok') {
       localStorage.setItem(STORAGE_KEY, 'true')
       setIsAuthenticated(true)
-      return true
     }
-    return false
+    return resultado
   }
 
   const logout = () => {
