@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
 import { MESES } from '../lib/constants'
+import { exportarExcel } from '../lib/excel'
+import { mensajeDeError } from '../lib/directorio'
 import { exportarPDF } from '../lib/pdf'
 import type { Registro } from '../types/registro'
-import './ExportarPDFModal.css'
+import './ExportarModal.css'
 
 interface Props {
   titulo: string
@@ -16,8 +18,9 @@ interface Props {
 
 type Alcance = 'filtros' | 'todos' | 'meses'
 type Evidencia = 'TODOS' | 'CON' | 'SIN'
+type Formato = 'pdf' | 'excel'
 
-export default function ExportarPDFModal({
+export default function ExportarModal({
   titulo,
   columnaInsumo,
   todos,
@@ -26,6 +29,9 @@ export default function ExportarPDFModal({
   busqueda,
   onClose,
 }: Props) {
+  const [formato, setFormato] = useState<Formato>('pdf')
+  const [generando, setGenerando] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const [alcance, setAlcance] = useState<Alcance>('filtros')
   const [mesesElegidos, setMesesElegidos] = useState<string[]>([])
   const [evidencia, setEvidencia] = useState<Evidencia>('TODOS')
@@ -66,32 +72,53 @@ export default function ExportarPDFModal({
     return base
   }, [alcance, mesesElegidos, evidencia, insumosElegidos, todos, filtrados])
 
-  const generar = () => {
+  const generar = async () => {
+    let opciones: Parameters<typeof exportarPDF>[0]
+
     if (alcance === 'filtros' && insumosElegidos.length === 0) {
-      exportarPDF({ titulo, columnaInsumo, registros: filtrados, filtroMes, busqueda })
-      onClose()
-      return
+      opciones = { titulo, columnaInsumo, registros: filtrados, filtroMes, busqueda }
+    } else {
+      const notas: string[] = []
+      if (alcance === 'meses' && mesesElegidos.length > 0) notas.push(`Meses: ${mesesElegidos.join(', ')}`)
+      if (evidencia !== 'TODOS') notas.push(`Evidencia: ${evidencia === 'CON' ? 'con foto' : 'sin foto'}`)
+      if (insumosElegidos.length > 0) notas.push(`${columnaInsumo}: ${insumosElegidos.join(', ')}`)
+
+      opciones = {
+        titulo,
+        columnaInsumo,
+        registros: seleccionFinal,
+        filtroMes: notas[0],
+        busqueda: notas.slice(1).join(' · ') || undefined,
+      }
     }
 
-    const notas: string[] = []
-    if (alcance === 'meses' && mesesElegidos.length > 0) notas.push(`Meses: ${mesesElegidos.join(', ')}`)
-    if (evidencia !== 'TODOS') notas.push(`Evidencia: ${evidencia === 'CON' ? 'con foto' : 'sin foto'}`)
-    if (insumosElegidos.length > 0) notas.push(`${columnaInsumo}: ${insumosElegidos.join(', ')}`)
-
-    exportarPDF({
-      titulo,
-      columnaInsumo,
-      registros: seleccionFinal,
-      filtroMes: notas[0],
-      busqueda: notas.slice(1).join(' · ') || undefined,
-    })
-    onClose()
+    setError(null)
+    setGenerando(true)
+    try {
+      if (formato === 'excel') await exportarExcel(opciones)
+      else exportarPDF(opciones)
+      onClose()
+    } catch (err) {
+      setError(mensajeDeError(err, 'No se pudo generar el archivo.'))
+      setGenerando(false)
+    }
   }
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-card exportar-pdf-card" onClick={(e) => e.stopPropagation()}>
-        <h2>Exportar PDF</h2>
+      <div className="modal-card exportar-card" onClick={(e) => e.stopPropagation()}>
+        <h2>Exportar</h2>
+
+        <div className="exportar-formato" role="radiogroup" aria-label="Formato del archivo">
+          <label className={`exportar-formato-opcion ${formato === 'pdf' ? 'activa' : ''}`}>
+            <input type="radio" name="formato" checked={formato === 'pdf'} onChange={() => setFormato('pdf')} />
+            PDF
+          </label>
+          <label className={`exportar-formato-opcion ${formato === 'excel' ? 'activa' : ''}`}>
+            <input type="radio" name="formato" checked={formato === 'excel'} onChange={() => setFormato('excel')} />
+            Excel
+          </label>
+        </div>
 
         <div className="exportar-opciones">
           <label className="exportar-radio">
@@ -156,13 +183,14 @@ export default function ExportarPDFModal({
         </div>
 
         <p className="exportar-resumen">Se exportarán {seleccionFinal.length} registro(s).</p>
+        {error && <p className="exportar-error">{error}</p>}
 
         <div className="modal-actions">
-          <button className="btn-secondary" onClick={onClose}>
+          <button className="btn-secondary" onClick={onClose} disabled={generando}>
             Cancelar
           </button>
-          <button className="btn-primary" onClick={generar} disabled={seleccionFinal.length === 0}>
-            Generar PDF
+          <button className="btn-primary" onClick={generar} disabled={seleccionFinal.length === 0 || generando}>
+            {generando ? 'Generando...' : formato === 'excel' ? 'Generar Excel' : 'Generar PDF'}
           </button>
         </div>
       </div>

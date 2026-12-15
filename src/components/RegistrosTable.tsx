@@ -11,7 +11,7 @@ import type { NuevoRegistro, Registro } from '../types/registro'
 import { MESES, formatearFecha } from '../lib/constants'
 import RegistroModal from './RegistroModal'
 import ImportarExcelModal from './ImportarExcelModal'
-import ExportarPDFModal from './ExportarPDFModal'
+import ExportarModal from './ExportarModal'
 import './RegistrosTable.css'
 
 interface Props {
@@ -149,7 +149,7 @@ export default function RegistrosTable({ table, title, columnaInsumo }: Props) {
             onClick={() => setExportarAbierto(true)}
             disabled={registros.length === 0}
           >
-            Exportar PDF
+            Exportar
           </button>
           <button className="btn-primary" onClick={handleNuevo}>
             + Agregar
@@ -257,7 +257,7 @@ export default function RegistrosTable({ table, title, columnaInsumo }: Props) {
       )}
 
       {exportarAbierto && (
-        <ExportarPDFModal
+        <ExportarModal
           titulo={title}
           columnaInsumo={columnaInsumo}
           todos={registros}

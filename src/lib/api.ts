@@ -115,6 +115,26 @@ export async function crearTienda(
   return data as Tienda
 }
 
+export async function crearTiendasLote(
+  tiendas: { nombre: string; ceco: string | null; zona: string | null; jdz: string | null }[]
+): Promise<number> {
+  const { data, error } = await supabase.from('tiendas').insert(tiendas).select('id')
+  if (error) throw error
+  return data?.length ?? 0
+}
+
+export async function actualizarTienda(
+  id: string,
+  cambios: Partial<Pick<Tienda, 'nombre' | 'ceco' | 'zona' | 'jdz'>>
+): Promise<void> {
+  const { data, error } = await supabase.from('tiendas').update(cambios).eq('id', id).select('id')
+  if (error) throw error
+  // Si las políticas de Supabase bloquean el cambio, no hay error pero tampoco filas afectadas
+  if (!data || data.length === 0) {
+    throw new Error('Supabase no aplicó el cambio (sin permiso o la tienda ya no existe).')
+  }
+}
+
 export async function subirEvidenciaBlob(blob: Blob, extension: string): Promise<string> {
   const comprimido = await comprimirImagen(blob)
   const esJpeg = comprimido !== blob

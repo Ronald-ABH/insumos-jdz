@@ -56,3 +56,80 @@
   font-size: var(--fs-sm);
   margin: 0 0 var(--sp-2);
 }
+
+/* --- Directorio de tiendas --- */
+.config-pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+.config-card.ancha {
+  max-width: 760px;
+}
+
+.directorio-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
+}
+
+.directorio-resumen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: var(--sp-2);
+  margin: var(--sp-3) 0;
+}
+
+.directorio-dato {
+  background: var(--gris-100);
+  border-radius: var(--radio-md);
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-xs);
+  color: var(--texto-suave);
+}
+
+.directorio-dato strong {
+  display: block;
+  font-size: var(--fs-lg);
+  color: var(--texto);
+}
+
+.directorio-dato.destacado strong {
+  color: var(--d1-rojo-oscuro);
+}
+
+.directorio-detalle {
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-md);
+  margin-bottom: var(--sp-2);
+  font-size: var(--fs-sm);
+}
+
+.directorio-detalle summary {
+  cursor: pointer;
+  padding: var(--sp-2) var(--sp-3);
+  font-weight: 600;
+  color: var(--gris-700);
+}
+
+.directorio-detalle ul {
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3) var(--sp-3) var(--sp-6);
+  max-height: 220px;
+  overflow-y: auto;
+  color: var(--gris-700);
+  line-height: 1.5;
+}
+
+.directorio-detalle .antes {
+  color: var(--texto-suave);
+  text-decoration: line-through;
+}
+
+.directorio-nota {
+  font-size: var(--fs-xs);
+  color: var(--texto-suave);
+  margin: var(--sp-2) 0 var(--sp-3);
+}
